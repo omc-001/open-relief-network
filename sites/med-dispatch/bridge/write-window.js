@@ -60,7 +60,7 @@ export class MedDispatchWriteWindow {
 
   static showForm(state, resolve) {
     state.resolve = resolve;
-    document.title = "Confirm Medical Dispatch Â· MedDispatch";
+    document.title = "Confirm Medical Dispatch · MedDispatch";
     const sheet = document.createElement("link");
     sheet.rel = "stylesheet";
     sheet.href = new URL("../style.css", import.meta.url).href;
@@ -72,14 +72,14 @@ export class MedDispatchWriteWindow {
     main.style.padding = "1.5rem";
     main.innerHTML = `
       <section class="card" style="padding:1.5rem;">
-        <p style="font-size:0.8rem;font-weight:700;color:#be123c;text-transform:uppercase;">MedDispatch Â· Cross-Site Confirmation</p>
+        <p style="font-size:0.8rem;font-weight:700;color:#be123c;text-transform:uppercase;">MedDispatch · Cross-Site Confirmation</p>
         <h1 style="margin:0.25rem 0 0.75rem;">Confirm Emergency Medical Dispatch</h1>
         <p style="color:#475569;font-size:0.92rem;">Requested via <strong>${state.caller}</strong>. Recipient identity stays directly on MedDispatch and is never shared with the calling LLM.</p>
         <div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:0.9rem;margin:1rem 0;">
           <div><strong>Supply Item:</strong> ${state.item.name}</div>
           <div><strong>Quantity:</strong> ${state.request.quantity} unit(s) (${state.item.stock} in stock)</div>
           <div><strong>Destination:</strong> ${state.request.destination}</div>
-          <div><strong>Courier ETA:</strong> ~${state.item.eta_minutes} minutes ${state.item.cold_chain ? "Â· Cold-Chain 2â€“8Â°C" : ""}</div>
+          <div><strong>Courier ETA:</strong> ~${state.item.eta_minutes} minutes ${state.item.cold_chain ? "· Cold-Chain 2–8°C" : ""}</div>
         </div>
         <form id="bridge-dispatch-form" style="display:grid;gap:0.85rem;">
           <label style="display:grid;gap:0.3rem;font-weight:600;">
@@ -118,7 +118,7 @@ export class MedDispatchWriteWindow {
         return;
       }
       state.done = true;
-      main.innerHTML = `<section class="card" style="padding:1.5rem;"><h2>Courier Dispatched (${res.dispatch.dispatch_code})</h2><p>${res.dispatch.quantity}Ã— <strong>${res.dispatch.item_name}</strong> en route to <strong>${res.dispatch.destination}</strong> (ETA ~${res.dispatch.eta_minutes} min). You may close this window.</p></section>`;
+      main.innerHTML = `<section class="card" style="padding:1.5rem;"><h2>Courier Dispatched (${res.dispatch.dispatch_code})</h2><p>${res.dispatch.quantity}× <strong>${res.dispatch.item_name}</strong> en route to <strong>${res.dispatch.destination}</strong> (ETA ~${res.dispatch.eta_minutes} min). You may close this window.</p></section>`;
       resolve({
         ok: true,
         dispatch_code: res.dispatch.dispatch_code,

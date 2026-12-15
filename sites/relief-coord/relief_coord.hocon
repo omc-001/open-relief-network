@@ -1,4 +1,4 @@
-# ReliefCoord Hub agent network â€” multi-agent coordinator for ShelterGrid and MedDispatch.
+# ReliefCoord Hub agent network — multi-agent coordinator for ShelterGrid and MedDispatch.
 {
     "metadata": {
         "description": "Coordinates emergency shelter beds (ShelterGrid) and critical medical supplies (MedDispatch) across the Open Relief Network.",

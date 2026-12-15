@@ -96,7 +96,7 @@ class ReliefCoordPage {
         const manifest = await res.json();
         const toolsCount = manifest?.actions?.agentTools?.length || 0;
         badge.className = "ping-badge online";
-        badge.textContent = `âœ“ Manifest & CORS OK (${toolsCount} actions)`;
+        badge.textContent = `✓ Manifest & CORS OK (${toolsCount} actions)`;
       } catch {
         badge.className = "ping-badge offline";
         badge.textContent = "Offline / CORS Blocked";
@@ -120,8 +120,8 @@ class ReliefCoordPage {
         const p = ["critical", "high", "standard"].includes(c.priority) ? c.priority : "high";
         return `<li>
           <span class="prio-pill prio-${p}">${p.toUpperCase()}</span>
-          <strong>${c.case_id}</strong> â€” <strong>${c.family_name}</strong> â†’ ${c.shelter_name}
-          Â· Medical: ${c.medical_items}${c.notes ? ` <span class="muted-small">(${c.notes})</span>` : ""}
+          <strong>${c.case_id}</strong> — <strong>${c.family_name}</strong> → ${c.shelter_name}
+          · Medical: ${c.medical_items}${c.notes ? ` <span class="muted-small">(${c.notes})</span>` : ""}
         </li>`;
       })
       .join("");
