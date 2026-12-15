@@ -1,4 +1,4 @@
-# ReliefCoord Hub agent network — multi-agent coordinator for ShelterGrid and MedDispatch.
+# ReliefCoord Hub agent network â€” multi-agent coordinator for ShelterGrid and MedDispatch.
 {
     "metadata": {
         "description": "Coordinates emergency shelter beds (ShelterGrid) and critical medical supplies (MedDispatch) across the Open Relief Network.",
@@ -21,8 +21,8 @@
     },
 
     "link_labels": {
-        "http://127.0.0.1:8081/shelter_grid": "ShelterGrid Emergency Directory",
-        "http://127.0.0.1:8082/med_dispatch": "MedDispatch Emergency Supplies"
+        "https://open-shelter-grid.netlify.app/shelter_grid": "ShelterGrid Emergency Directory",
+        "https://open-med-dispatch.netlify.app/med_dispatch": "MedDispatch Emergency Supplies"
     },
 
     "commondefs": {
@@ -97,8 +97,8 @@ How to work:
                 "website_get_hub_state",
                 "website_log_case",
                 "triage_specialist",
-                "http://127.0.0.1:8081/shelter_grid",
-                "http://127.0.0.1:8082/med_dispatch"
+                "https://open-shelter-grid.netlify.app/shelter_grid",
+                "https://open-med-dispatch.netlify.app/med_dispatch"
             ]
         },
         {

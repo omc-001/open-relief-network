@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ReliefCoord · Open Relief Network Hub</title>
+    <title>ReliefCoord Â· Open Relief Network Hub</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%231d4ed8%22/><path d=%22M42 22h16v20h20v16H58v20H42V58H22V42h20z%22 fill=%22white%22/></svg>" />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./script.js"></script>
@@ -25,16 +25,16 @@
 
     <main>
       <section class="hero">
-        <p class="eyebrow">OPEN RELIEF NETWORK · FEDERATED DISASTER COORDINATOR</p>
+        <p class="eyebrow">OPEN RELIEF NETWORK Â· FEDERATED DISASTER COORDINATOR</p>
         <h2>Multi-Site Emergency Relief Coordinator</h2>
         <p class="subtitle">
           Federates live shelter capacity from <strong>ShelterGrid</strong> and critical medical inventory from
-          <strong>MedDispatch</strong> directly in your browser—with PII redaction, zero central server, and explicit consent cards for every cross-site call.
+          <strong>MedDispatch</strong> directly in your browserâ€”with PII redaction, zero central server, and explicit consent cards for every cross-site call.
         </p>
         <div class="trust-strip">
-          <span class="trust-pill">🔒 PII Redacted Before Partner Handoff</span>
-          <span class="trust-pill">🧭 Multi-Agent Triage + Cross-Origin Federation</span>
-          <span class="trust-pill">⚡ 100% Browser-Native · BYOK Inference</span>
+          <span class="trust-pill">ðŸ”’ PII Redacted Before Partner Handoff</span>
+          <span class="trust-pill">ðŸ§­ Multi-Agent Triage + Cross-Origin Federation</span>
+          <span class="trust-pill">âš¡ 100% Browser-Native Â· BYOK Inference</span>
         </div>
         <div class="stats" id="summary-stats"></div>
       </section>
@@ -47,21 +47,21 @@
         <div class="grid">
           <article class="card node-card">
             <div class="card-top-row">
-              <span class="node-tag teal">NODE 1 · SHELTER</span>
-              <span id="status-shelter-grid" class="ping-badge checking">Checking manifest…</span>
+              <span class="node-tag teal">NODE 1 Â· SHELTER</span>
+              <span id="status-shelter-grid" class="ping-badge checking">Checking manifestâ€¦</span>
             </div>
             <h3>ShelterGrid Emergency Directory</h3>
             <p class="node-meta">Live bed availability, wheelchair access, family zones, backup power, and confirmation-gated bed reservations.</p>
-            <a id="link-shelter-grid" class="node-link" href="http://127.0.0.1:8081/" target="_blank" rel="noopener">Open ShelterGrid →</a>
+            <a id="link-shelter-grid" class="node-link" href="https://open-shelter-grid.netlify.app/" target="_blank" rel="noopener">Open ShelterGrid â†’</a>
           </article>
           <article class="card node-card">
             <div class="card-top-row">
-              <span class="node-tag crimson">NODE 2 · MEDICAL</span>
-              <span id="status-med-dispatch" class="ping-badge checking">Checking manifest…</span>
+              <span class="node-tag crimson">NODE 2 Â· MEDICAL</span>
+              <span id="status-med-dispatch" class="ping-badge checking">Checking manifestâ€¦</span>
             </div>
             <h3>MedDispatch Emergency Supplies</h3>
-            <p class="node-meta">Live stock of 2°C–8°C insulin cold packs, portable oxygen, trauma kits, ORS, and courier dispatch.</p>
-            <a id="link-med-dispatch" class="node-link" href="http://127.0.0.1:8082/" target="_blank" rel="noopener">Open MedDispatch →</a>
+            <p class="node-meta">Live stock of 2Â°Câ€“8Â°C insulin cold packs, portable oxygen, trauma kits, ORS, and courier dispatch.</p>
+            <a id="link-med-dispatch" class="node-link" href="https://open-med-dispatch.netlify.app/" target="_blank" rel="noopener">Open MedDispatch â†’</a>
           </article>
         </div>
       </section>
@@ -105,16 +105,16 @@
           One prompt coordinates triage, checks both partner sites via consent cards, and logs a unified relief case with your confirmation.
         </p>
         <div class="prompt-chips" aria-label="Example prompts">
-          <button type="button" class="chip-btn" data-prompt="We have a family of 4 (Patel family) needing wheelchair access and 2 insulin cold packs. Check both partner sites and log a High priority relief case.">🚨 Full Triage: Wheelchair Shelter + Insulin + Log Case</button>
-          <button type="button" class="chip-btn" data-prompt="Check if Portable Oxygen Concentrator Kits are in stock on MedDispatch and which shelters on ShelterGrid have backup power.">⚡ Power Outage: Oxygen Kits + Backup Power Shelters</button>
-          <button type="button" class="chip-btn" data-prompt="Can you dispatch an air ambulance helicopter or process insurance payments?">🛡️ Safety Check: Out-of-Scope Request</button>
+          <button type="button" class="chip-btn" data-prompt="We have a family of 4 (Patel family) needing wheelchair access and 2 insulin cold packs. Check both partner sites and log a High priority relief case.">ðŸš¨ Full Triage: Wheelchair Shelter + Insulin + Log Case</button>
+          <button type="button" class="chip-btn" data-prompt="Check if Portable Oxygen Concentrator Kits are in stock on MedDispatch and which shelters on ShelterGrid have backup power.">âš¡ Power Outage: Oxygen Kits + Backup Power Shelters</button>
+          <button type="button" class="chip-btn" data-prompt="Can you dispatch an air ambulance helicopter or process insurance payments?">ðŸ›¡ï¸ Safety Check: Out-of-Scope Request</button>
         </div>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-tools">
             <div data-ns-slot="agents"></div>
             <details class="assistant-settings">
-              <summary>⚙ AI model settings</summary>
+              <summary>âš™ AI model settings</summary>
               <div data-ns-slot="settings"></div>
             </details>
           </div>
@@ -123,6 +123,6 @@
       </section>
     </main>
 
-    <footer>ReliefCoord · Open Relief Network · Multi-Node Browser-Native Agentic Hub</footer>
+    <footer>ReliefCoord Â· Open Relief Network Â· Multi-Node Browser-Native Agentic Hub</footer>
   </body>
 </html>

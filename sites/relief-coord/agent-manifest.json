@@ -1,5 +1,5 @@
 {
-  "brand": "ReliefCoord · Open Relief Hub",
+  "brand": "ReliefCoord Â· Open Relief Hub",
   "networks": [
     {
       "name": "relief_coord",
@@ -25,8 +25,8 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://127.0.0.1:8081",
-    "http://127.0.0.1:8082"
+    "https://open-shelter-grid.netlify.app",
+    "https://open-med-dispatch.netlify.app"
   ],
   "peer_policy": {
     "mode": "closed",

@@ -8,7 +8,7 @@ class SiteActions {
         "Read all emergency shelters, live open bed counts, accessibility tags (wheelchair_accessible, family_zone, pets_allowed, backup_power), addresses, and confirmed reservations.",
       effect: "read",
       availability: "bridge",
-      callerOrigins: ["http://127.0.0.1:8080"],
+      callerOrigins: ["https://open-relief-coord.netlify.app"],
       inputSchema: {
         type: "object",
         properties: {},

@@ -1,7 +1,7 @@
 import { App } from "../script.js";
 
 export class ShelterWriteWindow {
-  static CALLERS = ["http://127.0.0.1:8080"];
+  static CALLERS = ["https://open-relief-coord.netlify.app"];
 
   static definition() {
     return {
@@ -60,7 +60,7 @@ export class ShelterWriteWindow {
 
   static showForm(state, resolve) {
     state.resolve = resolve;
-    document.title = "Confirm Bed Reservation · ShelterGrid";
+    document.title = "Confirm Bed Reservation Â· ShelterGrid";
     const sheet = document.createElement("link");
     sheet.rel = "stylesheet";
     sheet.href = new URL("../style.css", import.meta.url).href;
@@ -72,7 +72,7 @@ export class ShelterWriteWindow {
     main.style.padding = "1.5rem";
     main.innerHTML = `
       <section class="card" style="padding:1.5rem;">
-        <p style="font-size:0.8rem;font-weight:700;color:#0f766e;text-transform:uppercase;">ShelterGrid · Cross-Site Confirmation</p>
+        <p style="font-size:0.8rem;font-weight:700;color:#0f766e;text-transform:uppercase;">ShelterGrid Â· Cross-Site Confirmation</p>
         <h1 style="margin:0.25rem 0 0.75rem;">Confirm Emergency Bed Reservation</h1>
         <p style="color:#475569;font-size:0.92rem;">Requested via <strong>${state.caller}</strong>. Your family details stay directly on ShelterGrid and are never shared with the calling LLM.</p>
         <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:0.9rem;margin:1rem 0;">

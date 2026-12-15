@@ -16,8 +16,8 @@
     "version": 1
   },
   "link_labels": {
-    "http://127.0.0.1:8081/shelter_grid": "ShelterGrid Emergency Directory",
-    "http://127.0.0.1:8082/med_dispatch": "MedDispatch Emergency Supplies"
+    "https://open-shelter-grid.netlify.app/shelter_grid": "ShelterGrid Emergency Directory",
+    "https://open-med-dispatch.netlify.app/med_dispatch": "MedDispatch Emergency Supplies"
   },
   "commondefs": {
     "replacement_strings": {
@@ -50,8 +50,8 @@
         "website_get_hub_state",
         "website_log_case",
         "triage_specialist",
-        "http://127.0.0.1:8081/shelter_grid",
-        "http://127.0.0.1:8082/med_dispatch"
+        "https://open-shelter-grid.netlify.app/shelter_grid",
+        "https://open-med-dispatch.netlify.app/med_dispatch"
       ]
     },
     {
