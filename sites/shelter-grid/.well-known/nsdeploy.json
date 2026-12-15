@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "shelter_grid",
+      "front_man": "shelter_grid_assistant",
+      "aliases": [
+        "shelter_grid",
+        "shelter_grid_assistant"
+      ],
+      "url": "shelter_grid"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "med_dispatch",
+      "front_man": "med_dispatch_assistant",
+      "aliases": [
+        "med_dispatch",
+        "med_dispatch_assistant"
+      ],
+      "url": "med_dispatch"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

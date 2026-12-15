@@ -1,0 +1,81 @@
+{
+  "brand": "ReliefCoord · Open Relief Hub",
+  "networks": [
+    {
+      "name": "relief_coord",
+      "front_man": "relief_coord_assistant",
+      "hocon": "./relief_coord.network.json",
+      "description": "Multi-site disaster relief coordinator that checks live shelter capacity on ShelterGrid, checks medical supplies on MedDispatch, and logs coordinated relief cases.",
+      "tags": [
+        "agentified-website",
+        "disaster-relief",
+        "coordinator-hub"
+      ],
+      "sample_queries": [
+        "Find a wheelchair-accessible shelter with at least 4 open beds and check if insulin cold packs are in stock.",
+        "We have a family of 4 (Patel family) needing wheelchair access and 2 insulin cold packs. Check both partner sites, reserve 4 beds, dispatch the insulin, and log a relief case.",
+        "Show me the current active relief cases logged on this hub.",
+        "Can you dispatch an air ambulance helicopter or process insurance payments?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8081",
+    "http://127.0.0.1:8082"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the verified partner nodes in allowed_peers (ShelterGrid and MedDispatch) after visitor consent, plus hub-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "relief_coord",
+    "front_man": "relief_coord_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "relief_coord",
+        "front_man": "relief_coord_assistant",
+        "aliases": [
+          "relief_coord",
+          "relief_coord_assistant"
+        ],
+        "url": "relief_coord"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_hub_state",
+      "log_case"
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShelterGrid · Emergency Shelter Directory</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/><path d=%22M50 22L20 48h10v30h40V48h10L50 22z%22 fill=%22white%22/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">LIVE</span>
+        <h1>ShelterGrid</h1>
+      </div>
+      <nav>
+        <a href="#shelters">Shelters</a>
+        <a href="#reserve">Reserve Beds</a>
+        <a href="#assistant" class="nav-cta">Ask ShelterGrid</a>
+        <button type="button" id="reset-demo-btn" class="btn-ghost" title="Reset shelter beds and reservations">Reset Demo</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">OPEN RELIEF NETWORK · NODE 1 (SHELTER)</p>
+        <h2>Live Emergency Shelter Directory</h2>
+        <p class="subtitle">
+          Real-time bed capacity, accessibility tags, and confirmed bed reservations.
+          Use the form below or coordinate via the browser-native agent.
+        </p>
+        <div class="stats" id="summary-stats"></div>
+      </section>
+
+      <section id="shelters" class="section">
+        <div class="section-head">
+          <h2>Available Shelters</h2>
+          <div class="filters">
+            <label><input type="checkbox" id="filter-wheelchair" /> Wheelchair Accessible</label>
+            <label><input type="checkbox" id="filter-family" /> Family Zone</label>
+            <label><input type="checkbox" id="filter-power" /> Backup Power</label>
+          </div>
+        </div>
+        <div id="shelter-list" class="grid"></div>
+      </section>
+
+      <section id="reserve" class="section card">
+        <h2>Manual Bed Reservation</h2>
+        <form id="reserve-form" class="form-grid">
+          <label>
+            Shelter
+            <select id="shelter-select" required></select>
+          </label>
+          <label>
+            Beds Needed
+            <input type="number" id="beds-input" min="1" max="20" value="2" required />
+          </label>
+          <label>
+            Guest / Family Name
+            <input type="text" id="guest-input" placeholder="e.g. Patel Family" maxlength="80" required />
+          </label>
+          <label>
+            Special Needs (optional)
+            <input type="text" id="needs-input" placeholder="e.g. Wheelchair ramp, infant cot" maxlength="160" />
+          </label>
+          <button type="submit" class="btn-primary">Confirm Bed Reservation</button>
+        </form>
+        <p id="form-feedback" class="feedback" role="status"></p>
+      </section>
+
+      <section id="reservations-section" class="section card" hidden>
+        <h2>Confirmed Reservations (This Session)</h2>
+        <ul id="reservation-list" class="res-list"></ul>
+      </section>
+
+      <section id="assistant" class="section assistant">
+        <h2>Ask ShelterGrid Assistant</h2>
+        <p class="assistant-note">
+          Ask about open beds, wheelchair access, or backup power—or let the assistant reserve beds for you.
+          The browser will always ask your confirmation before any reservation is finalized.
+        </p>
+        <div class="prompt-chips" aria-label="Example prompts">
+          <button type="button" class="chip-btn" data-prompt="Which shelters have wheelchair access, backup power, and at least 4 open beds?">♿ Wheelchair + Backup Power Shelters</button>
+          <button type="button" class="chip-btn" data-prompt="Reserve 4 beds at Civic Hall Emergency Shelter for the Patel Family with wheelchair access.">🛏️ Reserve 4 Beds at Civic Hall</button>
+        </div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>ShelterGrid · Open Relief Network · Static Browser-Native Agentic Site</footer>
+  </body>
+</html>

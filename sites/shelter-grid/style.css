@@ -1,0 +1,129 @@
+:root {
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --border: #dbe4e2;
+  --ok: #047857;
+  --warn: #b45309;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.brand { display: flex; align-items: center; gap: 0.6rem; }
+.brand h1 { margin: 0; font-size: 1.25rem; }
+.badge {
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+}
+nav { display: flex; gap: 1.2rem; align-items: center; }
+nav a { text-decoration: none; color: var(--muted); font-weight: 500; }
+nav a.nav-cta {
+  background: var(--primary);
+  color: #fff;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+}
+
+main { max-width: 1040px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.hero { margin-bottom: 2rem; }
+.eyebrow { color: var(--primary); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; margin: 0 0 0.4rem; }
+.hero h2 { margin: 0 0 0.5rem; font-size: 2rem; }
+.subtitle { color: var(--muted); max-width: 680px; margin: 0 0 1.25rem; }
+
+.stats { display: flex; gap: 1rem; flex-wrap: wrap; }
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.section { margin-top: 2rem; }
+.section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+.filters { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.92rem; color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+.shelter-card h3 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+.shelter-meta { color: var(--muted); font-size: 0.88rem; margin: 0 0 0.75rem; }
+.beds-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; }
+.beds-open { font-size: 1.4rem; font-weight: 700; color: var(--ok); }
+.beds-low { color: var(--warn); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tag {
+  background: #f0fdfa;
+  color: var(--primary-dark);
+  border: 1px solid #ccfbf1;
+  font-size: 0.78rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; align-items: end; }
+.form-grid label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; font-weight: 500; }
+.form-grid input, .form-grid select {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 0.65rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.feedback { margin: 0.8rem 0 0; font-weight: 600; color: var(--ok); }
+.feedback.error { color: #b91c1c; }
+
+.res-list { padding-left: 1.2rem; margin: 0; }
+.res-list li { margin-bottom: 0.45rem; }
+
+.assistant {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+.assistant-note { color: var(--muted); font-size: 0.92rem; }
+footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.85rem; }
+.btn-ghost { background: transparent; border: 1px solid #cbd5e1; color: #475569; padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.btn-ghost:hover { background: #f8fafc; color: #0f172a; }
+.prompt-chips { display: flex; gap: 0.55rem; flex-wrap: wrap; margin: 0.85rem 0 1.1rem; }
+.chip-btn { background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; padding: 0.45rem 0.8rem; border-radius: 999px; font-size: 0.83rem; font-weight: 600; cursor: pointer; }
+.chip-btn:hover { background: #ccfbf1; }

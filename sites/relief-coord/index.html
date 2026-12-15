@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ReliefCoord · Open Relief Network Hub</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%231d4ed8%22/><path d=%22M42 22h16v20h20v16H58v20H42V58H22V42h20z%22 fill=%22white%22/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">HUB ONLINE</span>
+        <h1>ReliefCoord</h1>
+      </div>
+      <nav>
+        <a href="#nodes">Partner Nodes</a>
+        <a href="#cases">Relief Cases</a>
+        <a href="#assistant" class="nav-cta">Open Coordinator</a>
+        <button type="button" id="reset-demo-btn" class="btn-ghost" title="Reset session demo data">Reset Demo</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">OPEN RELIEF NETWORK · FEDERATED DISASTER COORDINATOR</p>
+        <h2>Multi-Site Emergency Relief Coordinator</h2>
+        <p class="subtitle">
+          Federates live shelter capacity from <strong>ShelterGrid</strong> and critical medical inventory from
+          <strong>MedDispatch</strong> directly in your browser—with PII redaction, zero central server, and explicit consent cards for every cross-site call.
+        </p>
+        <div class="trust-strip">
+          <span class="trust-pill">🔒 PII Redacted Before Partner Handoff</span>
+          <span class="trust-pill">🧭 Multi-Agent Triage + Cross-Origin Federation</span>
+          <span class="trust-pill">⚡ 100% Browser-Native · BYOK Inference</span>
+        </div>
+        <div class="stats" id="summary-stats"></div>
+      </section>
+
+      <section id="nodes" class="section">
+        <div class="section-head">
+          <h2>Connected Partner Nodes</h2>
+          <span class="muted-small">Live cross-origin manifest &amp; CORS verification</span>
+        </div>
+        <div class="grid">
+          <article class="card node-card">
+            <div class="card-top-row">
+              <span class="node-tag teal">NODE 1 · SHELTER</span>
+              <span id="status-shelter-grid" class="ping-badge checking">Checking manifest…</span>
+            </div>
+            <h3>ShelterGrid Emergency Directory</h3>
+            <p class="node-meta">Live bed availability, wheelchair access, family zones, backup power, and confirmation-gated bed reservations.</p>
+            <a id="link-shelter-grid" class="node-link" href="http://127.0.0.1:8081/" target="_blank" rel="noopener">Open ShelterGrid →</a>
+          </article>
+          <article class="card node-card">
+            <div class="card-top-row">
+              <span class="node-tag crimson">NODE 2 · MEDICAL</span>
+              <span id="status-med-dispatch" class="ping-badge checking">Checking manifest…</span>
+            </div>
+            <h3>MedDispatch Emergency Supplies</h3>
+            <p class="node-meta">Live stock of 2°C–8°C insulin cold packs, portable oxygen, trauma kits, ORS, and courier dispatch.</p>
+            <a id="link-med-dispatch" class="node-link" href="http://127.0.0.1:8082/" target="_blank" rel="noopener">Open MedDispatch →</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="cases" class="section card">
+        <h2>Log Coordinated Relief Case</h2>
+        <form id="case-form" class="form-grid">
+          <label>
+            Family / Resident Name
+            <input type="text" id="family-input" placeholder="e.g. Patel Family" maxlength="80" required />
+          </label>
+          <label>
+            Matched Shelter
+            <input type="text" id="shelter-input" placeholder="e.g. Civic Hall Emergency Shelter" maxlength="120" required />
+          </label>
+          <label>
+            Medical Supplies Needed
+            <input type="text" id="meds-input" placeholder="e.g. 2x Insulin Cold-Chain Pack" maxlength="140" />
+          </label>
+          <label>
+            Priority
+            <select id="priority-select">
+              <option value="critical">Critical</option>
+              <option value="high" selected>High</option>
+              <option value="standard">Standard</option>
+            </select>
+          </label>
+          <button type="submit" class="btn-primary">Log Relief Case</button>
+        </form>
+        <p id="form-feedback" class="feedback" role="status"></p>
+      </section>
+
+      <section id="cases-list-section" class="section card">
+        <h2>Active Relief Cases (This Session)</h2>
+        <ul id="case-list" class="res-list"></ul>
+      </section>
+
+      <section id="assistant" class="section assistant">
+        <h2>Ask ReliefCoord Coordinator</h2>
+        <p class="assistant-note">
+          One prompt coordinates triage, checks both partner sites via consent cards, and logs a unified relief case with your confirmation.
+        </p>
+        <div class="prompt-chips" aria-label="Example prompts">
+          <button type="button" class="chip-btn" data-prompt="We have a family of 4 (Patel family) needing wheelchair access and 2 insulin cold packs. Check both partner sites and log a High priority relief case.">🚨 Full Triage: Wheelchair Shelter + Insulin + Log Case</button>
+          <button type="button" class="chip-btn" data-prompt="Check if Portable Oxygen Concentrator Kits are in stock on MedDispatch and which shelters on ShelterGrid have backup power.">⚡ Power Outage: Oxygen Kits + Backup Power Shelters</button>
+          <button type="button" class="chip-btn" data-prompt="Can you dispatch an air ambulance helicopter or process insurance payments?">🛡️ Safety Check: Out-of-Scope Request</button>
+        </div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>ReliefCoord · Open Relief Network · Multi-Node Browser-Native Agentic Hub</footer>
+  </body>
+</html>

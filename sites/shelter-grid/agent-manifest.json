@@ -1,0 +1,79 @@
+{
+  "brand": "ShelterGrid Emergency Directory",
+  "networks": [
+    {
+      "name": "shelter_grid",
+      "front_man": "shelter_grid_assistant",
+      "hocon": "./shelter_grid.network.json",
+      "description": "Live emergency shelter availability, accessibility tags (wheelchair, family, pets, power), and bed reservations.",
+      "tags": [
+        "agentified-website",
+        "disaster-relief",
+        "shelter"
+      ],
+      "sample_queries": [
+        "Which shelters have at least 4 beds and wheelchair access?",
+        "Show me all shelters with backup power and family zones.",
+        "Reserve 4 beds at Civic Hall Emergency Shelter for the Patel family.",
+        "Can you arrange long-term housing leases or medical prescriptions?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "ShelterGrid is a standalone shelter directory that exposes read and confirmed-write actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "shelter_grid",
+    "front_man": "shelter_grid_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "shelter_grid",
+        "front_man": "shelter_grid_assistant",
+        "aliases": [
+          "shelter_grid",
+          "shelter_grid_assistant"
+        ],
+        "url": "shelter_grid"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shelters",
+      "reserve_beds",
+      "book_shelter_beds"
+    ]
+  }
+}

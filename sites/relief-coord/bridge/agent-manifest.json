@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "relief_coord"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

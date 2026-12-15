@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "relief_coord",
+      "front_man": "relief_coord_assistant",
+      "aliases": [
+        "relief_coord",
+        "relief_coord_assistant"
+      ],
+      "url": "relief_coord"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
