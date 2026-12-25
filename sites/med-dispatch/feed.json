@@ -1,0 +1,56 @@
+{
+  "updated_at": "2026-12-25T09:05:46.631Z",
+  "version": 1,
+  "supplies": [
+    {
+      "id": "insulin-cold-pack",
+      "name": "Insulin Cold-Chain Pack (72h)",
+      "category": "Endocrine / Critical",
+      "stock": 14,
+      "max_stock": 20,
+      "cold_chain": true,
+      "eta_minutes": 25,
+      "notes": "Insulated gel pack with 2°C–8°C temperature strip."
+    },
+    {
+      "id": "portable-oxygen",
+      "name": "Portable Oxygen Concentrator Kit",
+      "category": "Respiratory",
+      "stock": 6,
+      "max_stock": 15,
+      "cold_chain": false,
+      "eta_minutes": 30,
+      "notes": "Includes 2 nasal cannulas and 8-hour battery pack."
+    },
+    {
+      "id": "trauma-first-aid",
+      "name": "Field Trauma & First-Aid Kit",
+      "category": "Emergency Trauma",
+      "stock": 28,
+      "max_stock": 40,
+      "cold_chain": false,
+      "eta_minutes": 20,
+      "notes": "Bandages, antiseptic, tourniquet, splints, thermal blanket."
+    },
+    {
+      "id": "ors-hydration-box",
+      "name": "ORS & Electrolyte Hydration Box (24x)",
+      "category": "Hydration",
+      "stock": 42,
+      "max_stock": 50,
+      "cold_chain": false,
+      "eta_minutes": 20,
+      "notes": "Oral rehydration packets and purification tablets."
+    },
+    {
+      "id": "asthma-inhaler-pack",
+      "name": "Albuterol Rescue Inhaler Pack",
+      "category": "Respiratory",
+      "stock": 9,
+      "max_stock": 20,
+      "cold_chain": false,
+      "eta_minutes": 25,
+      "notes": "2 metered-dose inhalers + pediatric/adult spacer."
+    }
+  ]
+}

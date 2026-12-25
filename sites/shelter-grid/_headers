@@ -3,3 +3,7 @@
   Access-Control-Allow-Methods: GET, OPTIONS
   Access-Control-Allow-Headers: *
 
+
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /

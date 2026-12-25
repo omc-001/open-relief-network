@@ -8,17 +8,20 @@
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./script.js"></script>
     <script type="module" src="./site.js"></script>
+    <script type="module" src="./demo-label.js"></script>
+      <script type="module" src="./shared/offline.js"></script>
   </head>
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="badge">LIVE</span>
+        <span class="badge" id="demo-timestamp">Demo Data</span>
         <h1>ShelterGrid</h1>
       </div>
       <nav>
         <a href="#shelters">Shelters</a>
         <a href="#reserve">Reserve Beds</a>
         <a href="#assistant" class="nav-cta">Ask ShelterGrid</a>
+        <label class="offline-control"><input type="checkbox" data-offline-toggle> Simulate Blackout / Offline</label><span id="offline-status" role="status"></span>
         <button type="button" id="reset-demo-btn" class="btn-ghost" title="Reset shelter beds and reservations">Reset Demo</button>
       </nav>
     </header>
@@ -26,9 +29,9 @@
     <main>
       <section class="hero">
         <p class="eyebrow">OPEN RELIEF NETWORK · NODE 1 (SHELTER)</p>
-        <h2>Live Emergency Shelter Directory</h2>
+        <h2>Demo Emergency Shelter Directory</h2>
         <p class="subtitle">
-          Real-time bed capacity, accessibility tags, and confirmed bed reservations.
+          Illustrative bed capacity, accessibility tags, and browser-local reservations.
           Use the form below or coordinate via the browser-native agent.
         </p>
         <div class="stats" id="summary-stats"></div>

@@ -37,7 +37,7 @@ const INITIAL_SUPPLIES = [
     max_stock: 50,
     cold_chain: false,
     eta_minutes: 20,
-    notes: "WHO-formula oral rehydration packets + purification tablets.",
+    notes: "Oral rehydration packets and purification tablets.",
   },
   {
     id: "asthma-inhaler-pack",
@@ -53,27 +53,80 @@ const INITIAL_SUPPLIES = [
 
 class MedDispatchPage {
   constructor() {
-    const saved = JSON.parse(localStorage.getItem("open_relief_med_dispatch_v1") || "null");
-    this.supplies = saved?.supplies || structuredClone(INITIAL_SUPPLIES);
-    this.dispatches = saved?.dispatches || [];
-    this.version = saved?.version || 1;
-    this.save();
+    this.reload();
+    if (typeof window !== "undefined") {
+      window.addEventListener("storage", (event) => {
+        if (event.key === "open_relief_med_dispatch_v1" || event.key === null) {
+          this.reload();
+          this.render();
+        }
+      });
+    }
+  }
+
+  reload(requireStorage = false) {
+    let saved = null;
+    let raw = null;
+    try {
+      raw = localStorage.getItem("open_relief_med_dispatch_v1");
+    } catch (error) {
+      if (requireStorage) throw error;
+    }
+    try {
+      saved = JSON.parse(raw || "null");
+    } catch {
+      if (requireStorage) throw new Error("Stored data is unreadable.");
+    }
+    this.supplies = Array.isArray(saved?.supplies) ? saved.supplies : structuredClone(INITIAL_SUPPLIES);
+    this.dispatches = Array.isArray(saved?.dispatches) ? saved.dispatches : [];
+    this.slipReplies = saved?.slip_replies || {};
+    this.version = Number.isInteger(saved?.version) && saved.version > 0 ? saved.version : 1;
+    this.updatedAt = saved?.updated_at || "2026-12-25T09:05:46.631Z";
+  }
+
+  async update(args, operation) {
+    if (!globalThis.navigator?.locks?.request) {
+      return { ok: false, status: "unknown", reason: "Browser storage locking is unavailable. No write was attempted." };
+    }
+    try {
+      return await navigator.locks.request("open_relief_med_dispatch_v1", async () => {
+        this.reload(true);
+        const key = args?.idempotency_key;
+        if (typeof key === "string" && key) {
+          const existing = this.dispatches.find((record) => record.idempotency_key === key);
+          if (existing) return { ok: true, dispatch: existing };
+        }
+        return operation();
+      });
+    } catch {
+      this.reload();
+      return { ok: false, status: "unknown", reason: "Write outcome could not be confirmed. Check the current records before trying again." };
+    }
   }
 
   save() {
     localStorage.setItem(
       "open_relief_med_dispatch_v1",
-      JSON.stringify({ supplies: this.supplies, dispatches: this.dispatches, version: this.version })
+      JSON.stringify({ supplies: this.supplies, dispatches: this.dispatches, version: this.version, updated_at: (this.updatedAt = new Date().toISOString()), slip_replies: this.slipReplies })
     );
   }
 
-  resetDemo() {
-    localStorage.removeItem("open_relief_med_dispatch_v1");
+  async resetDemo() {
+    if (!globalThis.navigator?.locks?.request) return false;
+    try {
+      await navigator.locks.request("open_relief_med_dispatch_v1", () => {
     this.supplies = structuredClone(INITIAL_SUPPLIES);
     this.dispatches = [];
     this.version = 1;
     this.save();
     this.render();
+      });
+      return true;
+    } catch {
+      this.reload();
+      this.render();
+      return false;
+    }
   }
 
   itemIds() {
@@ -84,14 +137,18 @@ class MedDispatchPage {
     return {
       site: "MedDispatch",
       version: this.version,
-      updated_at: new Date().toISOString(),
+      updated_at: this.updatedAt,
       total_units_in_stock: this.supplies.reduce((sum, i) => sum + i.stock, 0),
       supplies: structuredClone(this.supplies),
       dispatches: structuredClone(this.dispatches),
     };
   }
 
-  dispatchKit({ item_id, quantity, destination, recipient_name }) {
+  dispatchKit(args) {
+    return this.update(args, () => this.dispatchKitUnlocked(args));
+  }
+
+  dispatchKitUnlocked({ item_id, quantity, destination, recipient_name , idempotency_key: argsKey }) {
     const item = this.supplies.find((i) => i.id === item_id);
     if (!item) {
       return { ok: false, field: "item_id", reason: `Unknown item_id: ${item_id}` };
@@ -118,7 +175,7 @@ class MedDispatchPage {
 
     item.stock -= qty;
     this.version += 1;
-    const code = `MD-${String(2000 + this.dispatches.length + 1)}`;
+    const code = `MD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const record = {
       dispatch_code: code,
       item_id: item.id,
@@ -130,6 +187,8 @@ class MedDispatchPage {
       cold_chain: item.cold_chain,
       created_at: new Date().toISOString(),
     };
+    record.status = "held";
+    if (typeof argsKey === "string" && argsKey) record.idempotency_key = argsKey;
     this.dispatches.unshift(record);
     this.save();
     this.render();
@@ -143,62 +202,42 @@ class MedDispatchPage {
     const dispSection = document.getElementById("dispatches-section");
     const dispList = document.getElementById("dispatch-list");
     if (!listEl) return;
-
     const onlyCold = document.getElementById("filter-cold")?.checked;
     const onlyInStock = document.getElementById("filter-instock")?.checked;
-
-    const totalStock = this.supplies.reduce((sum, i) => sum + i.stock, 0);
-    statsEl.innerHTML = `
-      <div class="stat-pill">${this.supplies.length} Supply Types</div>
-      <div class="stat-pill">${totalStock} Units Ready</div>
-      <div class="stat-pill">${this.dispatches.length} Active Dispatches</div>
-    `;
-
-    const filtered = this.supplies.filter((i) => {
-      if (onlyCold && !i.cold_chain) return false;
-      if (onlyInStock && i.stock <= 0) return false;
-      return true;
-    });
-
-    listEl.innerHTML = filtered
-      .map((i) => {
-        const cap = i.max_stock || 30;
-        const pct = Math.max(5, Math.min(100, Math.round((i.stock / cap) * 100)));
-        const barColor = i.stock < 10 ? "#d97706" : "#be123c";
-        return `
-          <article class="card item-card">
-            <h3>${i.name}</h3>
-            <p class="item-meta">${i.category} · ${i.notes}</p>
-            <div class="stock-row">
-              <span class="stock-open ${i.stock < 10 ? "stock-low" : ""}">${i.stock} in stock</span>
-              <span class="item-meta">Courier ETA: ~${i.eta_minutes} min</span>
-            </div>
-            <div style="height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:0.45rem 0 0.7rem;">
-              <div style="width:${pct}%;height:100%;background:${barColor};"></div>
-            </div>
-            <div class="tags">
-              <span class="tag">${i.category}</span>
-              ${i.cold_chain ? `<span class="tag">Cold-Chain 2–8°C</span>` : ""}
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    const prevSelected = selectEl.value;
-    selectEl.innerHTML = this.supplies
-      .map((i) => `<option value="${i.id}">${i.name} (${i.stock} left)</option>`)
-      .join("");
-    if (prevSelected) selectEl.value = prevSelected;
-
-    dispSection.hidden = this.dispatches.length === 0;
-    if (this.dispatches.length > 0) {
-      dispList.innerHTML = this.dispatches
-        .map(
-          (d) =>
-            `<li><strong>${d.dispatch_code}</strong> — ${d.quantity}× <strong>${d.item_name}</strong> → ${d.destination} (for ${d.recipient_name}, ETA ~${d.eta_minutes} min)</li>`
-        )
-        .join("");
+    const totalStock = this.supplies.reduce((sum, i) => sum + Number(i.stock || 0), 0);
+    statsEl?.replaceChildren();
+    for (const label of [`${this.supplies.length} Supply Types`, `${totalStock} Units Ready`, `${this.dispatches.length} Demo Requests`]) {
+      const item = document.createElement("div"); item.className = "stat-pill"; item.textContent = label; statsEl?.append(item);
+    }
+    listEl.replaceChildren();
+    const age = Math.max(0, Math.floor((Date.now() - Date.parse(this.updatedAt)) / 60000));
+    const stale = !Number.isFinite(Date.parse(this.updatedAt)) || Date.now() - Date.parse(this.updatedAt) > 900000;
+    for (const i of this.supplies.filter(item => (!onlyCold || item.cold_chain) && (!onlyInStock || item.stock > 0))) {
+      const card = document.createElement("article"); card.className = "card item-card";
+      const title = document.createElement("h3"); title.textContent = String(i.name || "");
+      const meta = document.createElement("p"); meta.className = "item-meta"; meta.textContent = `${i.category || ""} · ${i.notes || ""}`;
+      const row = document.createElement("div"); row.className = "stock-row";
+      const stock = document.createElement("span"); stock.className = "stock-open" + (i.stock < 10 ? " stock-low" : ""); stock.textContent = `${i.stock} in stock`;
+      const eta = document.createElement("span"); eta.className = "item-meta"; eta.textContent = `Courier ETA: ~${i.eta_minutes} min`;
+      const ageNode = document.createElement("small"); ageNode.className = "feed-age" + (stale ? " stale" : ""); ageNode.textContent = `As of ${Number.isFinite(age) ? age : "unknown"} min ago`;
+      row.append(stock, eta, ageNode);
+      const bar = document.createElement("div"); bar.className = "capacity-bar";
+      const fill = document.createElement("div"); fill.className = "capacity-fill";
+      fill.style.width = `${Math.max(5, Math.min(100, Math.round((i.stock / (i.max_stock || 30)) * 100)))}%`;
+      fill.style.backgroundColor = i.stock < 10 ? "#d97706" : "#be123c"; bar.append(fill);
+      const tags = document.createElement("div"); tags.className = "tags";
+      const category = document.createElement("span"); category.className = "tag"; category.textContent = String(i.category || ""); tags.append(category);
+      if (i.cold_chain) { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "Cold-Chain 2–8°C"; tags.append(tag); }
+      card.append(title, meta, row, bar, tags); listEl.append(card);
+    }
+    if (selectEl) {
+      const prev = selectEl.value; selectEl.replaceChildren();
+      for (const i of this.supplies) { const option = document.createElement("option"); option.value = String(i.id); option.textContent = `${i.name} (${i.stock} left)`; selectEl.append(option); }
+      if (prev) selectEl.value = prev;
+    }
+    if (dispSection && dispList) {
+      dispSection.hidden = this.dispatches.length === 0; dispList.replaceChildren();
+      for (const d of this.dispatches) { const li = document.createElement("li"); li.textContent = `${d.dispatch_code} — ${d.quantity}× ${d.item_name} → ${d.destination} (for ${d.recipient_name}, ETA ~${d.eta_minutes} min)`; dispList.append(li); }
     }
   }
 
@@ -209,9 +248,9 @@ class MedDispatchPage {
 
     const form = document.getElementById("dispatch-form");
     const feedback = document.getElementById("form-feedback");
-    form?.addEventListener("submit", (e) => {
+    form?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const result = this.dispatchKit({
+      const result = await this.dispatchKit({
         item_id: document.getElementById("item-select").value,
         quantity: Number(document.getElementById("qty-input").value),
         destination: document.getElementById("dest-input").value,
@@ -227,9 +266,14 @@ class MedDispatchPage {
       }
     });
 
-    document.getElementById("reset-demo-btn")?.addEventListener("click", () => {
-      this.resetDemo();
+    document.getElementById("reset-demo-btn")?.addEventListener("click", async () => {
+      const reset = await this.resetDemo();
       if (feedback) {
+        if (!reset) {
+          feedback.className = "feedback error";
+          feedback.textContent = "Reset could not be confirmed. Reload and check the records.";
+          return;
+        }
         feedback.className = "feedback";
         feedback.textContent = "Demo medical inventory and dispatches reset.";
       }

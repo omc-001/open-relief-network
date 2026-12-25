@@ -9,8 +9,8 @@ const INITIAL_SHELTERS = [
     wheelchair_accessible: true,
     family_zone: true,
     pets_allowed: false,
-    backup_power: true,
-    phone: "+1 (415) 890-4191",
+    backup_power: false,
+    phone: "555-0101",
   },
   {
     id: "riverview-gym",
@@ -23,7 +23,7 @@ const INITIAL_SHELTERS = [
     family_zone: true,
     pets_allowed: true,
     backup_power: true,
-    phone: "+1 (415) 890-4192",
+    phone: "555-0102",
   },
   {
     id: "st-mary-center",
@@ -36,7 +36,7 @@ const INITIAL_SHELTERS = [
     family_zone: true,
     pets_allowed: false,
     backup_power: false,
-    phone: "+1 (415) 890-4193",
+    phone: "555-0103",
   },
   {
     id: "metro-arena",
@@ -49,33 +49,86 @@ const INITIAL_SHELTERS = [
     family_zone: false,
     pets_allowed: true,
     backup_power: true,
-    phone: "+1 (415) 890-4194",
+    phone: "555-0104",
   },
 ];
 
 class ShelterGridPage {
   constructor() {
-    const saved = JSON.parse(localStorage.getItem("open_relief_shelter_grid_v1") || "null");
-    this.shelters = saved?.shelters || structuredClone(INITIAL_SHELTERS);
-    this.reservations = saved?.reservations || [];
-    this.version = saved?.version || 1;
-    this.save();
+    this.reload();
+    if (typeof window !== "undefined") {
+      window.addEventListener("storage", (event) => {
+        if (event.key === "open_relief_shelter_grid_v1" || event.key === null) {
+          this.reload();
+          this.render();
+        }
+      });
+    }
+  }
+
+  reload(requireStorage = false) {
+    let saved = null;
+    let raw = null;
+    try {
+      raw = localStorage.getItem("open_relief_shelter_grid_v1");
+    } catch (error) {
+      if (requireStorage) throw error;
+    }
+    try {
+      saved = JSON.parse(raw || "null");
+    } catch {
+      if (requireStorage) throw new Error("Stored data is unreadable.");
+    }
+    this.shelters = Array.isArray(saved?.shelters) ? saved.shelters : structuredClone(INITIAL_SHELTERS);
+    this.reservations = Array.isArray(saved?.reservations) ? saved.reservations : [];
+    this.slipReplies = saved?.slip_replies || {};
+    this.version = Number.isInteger(saved?.version) && saved.version > 0 ? saved.version : 1;
+    this.updatedAt = saved?.updated_at || "2026-12-25T09:05:46.627Z";
+  }
+
+  async update(args, operation) {
+    if (!globalThis.navigator?.locks?.request) {
+      return { ok: false, status: "unknown", reason: "Browser storage locking is unavailable. No write was attempted." };
+    }
+    try {
+      return await navigator.locks.request("open_relief_shelter_grid_v1", async () => {
+        this.reload(true);
+        const key = args?.idempotency_key;
+        if (typeof key === "string" && key) {
+          const existing = this.reservations.find((record) => record.idempotency_key === key);
+          if (existing) return { ok: true, reservation: existing };
+        }
+        return operation();
+      });
+    } catch {
+      this.reload();
+      return { ok: false, status: "unknown", reason: "Write outcome could not be confirmed. Check the current records before trying again." };
+    }
   }
 
   save() {
     localStorage.setItem(
       "open_relief_shelter_grid_v1",
-      JSON.stringify({ shelters: this.shelters, reservations: this.reservations, version: this.version })
+      JSON.stringify({ shelters: this.shelters, reservations: this.reservations, version: this.version, updated_at: (this.updatedAt = new Date().toISOString()), slip_replies: this.slipReplies })
     );
   }
 
-  resetDemo() {
-    localStorage.removeItem("open_relief_shelter_grid_v1");
+  async resetDemo() {
+    if (!globalThis.navigator?.locks?.request) return false;
+    try {
+      await navigator.locks.request("open_relief_shelter_grid_v1", () => {
     this.shelters = structuredClone(INITIAL_SHELTERS);
     this.reservations = [];
     this.version = 1;
     this.save();
     this.render();
+      });
+      return true;
+    } catch {
+      this.reload();
+      this.render();
+      return false;
+    }
   }
 
   shelterIds() {
@@ -86,14 +139,18 @@ class ShelterGridPage {
     return {
       site: "ShelterGrid",
       version: this.version,
-      updated_at: new Date().toISOString(),
+      updated_at: this.updatedAt,
       total_open_beds: this.shelters.reduce((sum, s) => sum + s.available_beds, 0),
       shelters: structuredClone(this.shelters),
       reservations: structuredClone(this.reservations),
     };
   }
 
-  reserveBeds({ shelter_id, beds, guest_name, special_needs = "" }) {
+  reserveBeds(args) {
+    return this.update(args, () => this.reserveBedsUnlocked(args));
+  }
+
+  reserveBedsUnlocked({ shelter_id, beds, guest_name, special_needs = "" , idempotency_key: argsKey }) {
     const shelter = this.shelters.find((s) => s.id === shelter_id);
     if (!shelter) {
       return { ok: false, field: "shelter_id", reason: `Unknown shelter_id: ${shelter_id}` };
@@ -116,7 +173,7 @@ class ShelterGridPage {
 
     shelter.available_beds -= count;
     this.version += 1;
-    const code = `SG-${String(1000 + this.reservations.length + 1)}`;
+    const code = `SG-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const record = {
       reservation_code: code,
       shelter_id: shelter.id,
@@ -127,6 +184,8 @@ class ShelterGridPage {
       special_needs: String(special_needs || "").trim(),
       created_at: new Date().toISOString(),
     };
+    record.status = "held";
+    if (typeof argsKey === "string" && argsKey) record.idempotency_key = argsKey;
     this.reservations.unshift(record);
     this.save();
     this.render();
@@ -140,66 +199,45 @@ class ShelterGridPage {
     const resSection = document.getElementById("reservations-section");
     const resList = document.getElementById("reservation-list");
     if (!listEl) return;
-
     const reqWheelchair = document.getElementById("filter-wheelchair")?.checked;
     const reqFamily = document.getElementById("filter-family")?.checked;
     const reqPower = document.getElementById("filter-power")?.checked;
-
-    const totalOpen = this.shelters.reduce((sum, s) => sum + s.available_beds, 0);
-    statsEl.innerHTML = `
-      <div class="stat-pill">${this.shelters.length} Active Shelters</div>
-      <div class="stat-pill">${totalOpen} Open Beds</div>
-      <div class="stat-pill">${this.reservations.length} Confirmed Reservations</div>
-    `;
-
-    const filtered = this.shelters.filter((s) => {
-      if (reqWheelchair && !s.wheelchair_accessible) return false;
-      if (reqFamily && !s.family_zone) return false;
-      if (reqPower && !s.backup_power) return false;
-      return true;
-    });
-
-    listEl.innerHTML = filtered
-      .map((s) => {
-        const pct = Math.max(4, Math.min(100, Math.round((s.available_beds / s.total_beds) * 100)));
-        const barColor = s.available_beds < 10 ? "#dc2626" : s.available_beds < 25 ? "#d97706" : "#0f766e";
-        const tags = [
-          s.wheelchair_accessible ? "Wheelchair" : null,
-          s.family_zone ? "Family Zone" : null,
-          s.pets_allowed ? "Pets OK" : null,
-          s.backup_power ? "Backup Power" : null,
-        ].filter(Boolean);
-        return `
-          <article class="card shelter-card">
-            <h3>${s.name}</h3>
-            <p class="shelter-meta">${s.zone} · ${s.address} · ${s.phone}</p>
-            <div class="beds-row">
-              <span class="beds-open ${s.available_beds < 10 ? "beds-low" : ""}">${s.available_beds} open</span>
-              <span class="shelter-meta">of ${s.total_beds} total beds (${pct}%)</span>
-            </div>
-            <div style="height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:0.45rem 0 0.7rem;">
-              <div style="width:${pct}%;height:100%;background:${barColor};"></div>
-            </div>
-            <div class="tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
-          </article>
-        `;
-      })
-      .join("");
-
-    const prevSelected = selectEl.value;
-    selectEl.innerHTML = this.shelters
-      .map((s) => `<option value="${s.id}">${s.name} (${s.available_beds} open)</option>`)
-      .join("");
-    if (prevSelected) selectEl.value = prevSelected;
-
-    resSection.hidden = this.reservations.length === 0;
-    if (this.reservations.length > 0) {
-      resList.innerHTML = this.reservations
-        .map(
-          (r) =>
-            `<li><strong>${r.reservation_code}</strong> — ${r.beds} bed(s) at <strong>${r.shelter_name}</strong> for ${r.guest_name}${r.special_needs ? ` (${r.special_needs})` : ""}</li>`
-        )
-        .join("");
+    const totalOpen = this.shelters.reduce((sum, s) => sum + Number(s.available_beds || 0), 0);
+    statsEl?.replaceChildren();
+    for (const label of [`${this.shelters.length} Active Shelters`, `${totalOpen} Open Beds`, `${this.reservations.length} Confirmed Reservations`]) {
+      const item = document.createElement("div"); item.className = "stat-pill"; item.textContent = label; statsEl?.append(item);
+    }
+    listEl.replaceChildren();
+    const age = Math.max(0, Math.floor((Date.now() - Date.parse(this.updatedAt)) / 60000));
+    const stale = !Number.isFinite(Date.parse(this.updatedAt)) || Date.now() - Date.parse(this.updatedAt) > 900000;
+    for (const s of this.shelters.filter(item => (!reqWheelchair || item.wheelchair_accessible) && (!reqFamily || item.family_zone) && (!reqPower || item.backup_power))) {
+      const card = document.createElement("article"); card.className = "card shelter-card";
+      const title = document.createElement("h3"); title.textContent = String(s.name || "");
+      const meta = document.createElement("p"); meta.className = "shelter-meta"; meta.textContent = `${s.zone || ""} · ${s.address || ""} · ${s.phone || ""}`;
+      const row = document.createElement("div"); row.className = "beds-row";
+      const open = document.createElement("span"); open.className = "beds-open" + (s.available_beds < 10 ? " beds-low" : ""); open.textContent = `${s.available_beds} open`;
+      const total = document.createElement("span"); total.className = "shelter-meta"; total.textContent = `of ${s.total_beds} total beds (${Math.round((s.available_beds / s.total_beds) * 100)}%)`;
+      const ageNode = document.createElement("small"); ageNode.className = "feed-age" + (stale ? " stale" : ""); ageNode.textContent = `As of ${Number.isFinite(age) ? age : "unknown"} min ago`;
+      row.append(open, total, ageNode);
+      const bar = document.createElement("div"); bar.className = "capacity-bar";
+      const fill = document.createElement("div"); fill.className = "capacity-fill";
+      fill.style.width = `${Math.max(4, Math.min(100, Math.round((s.available_beds / s.total_beds) * 100)))}%`;
+      fill.style.backgroundColor = s.available_beds < 10 ? "#dc2626" : s.available_beds < 25 ? "#d97706" : "#0f766e";
+      bar.append(fill);
+      const tags = document.createElement("div"); tags.className = "tags";
+      for (const [show, label] of [[s.wheelchair_accessible,"Wheelchair"],[s.family_zone,"Family Zone"],[s.pets_allowed,"Pets OK"],[s.backup_power,"Backup Power"]]) {
+        if (!show) continue; const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = label; tags.append(tag);
+      }
+      card.append(title, meta, row, bar, tags); listEl.append(card);
+    }
+    if (selectEl) {
+      const prev = selectEl.value; selectEl.replaceChildren();
+      for (const s of this.shelters) { const option = document.createElement("option"); option.value = String(s.id); option.textContent = `${s.name} (${s.available_beds} open)`; selectEl.append(option); }
+      if (prev) selectEl.value = prev;
+    }
+    if (resSection && resList) {
+      resSection.hidden = this.reservations.length === 0; resList.replaceChildren();
+      for (const r of this.reservations) { const li = document.createElement("li"); li.textContent = `${r.reservation_code} — ${r.beds} bed(s) at ${r.shelter_name} for ${r.guest_name}${r.special_needs ? ` (${r.special_needs})` : ""}`; resList.append(li); }
     }
   }
 
@@ -210,9 +248,9 @@ class ShelterGridPage {
 
     const form = document.getElementById("reserve-form");
     const feedback = document.getElementById("form-feedback");
-    form?.addEventListener("submit", (e) => {
+    form?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const result = this.reserveBeds({
+      const result = await this.reserveBeds({
         shelter_id: document.getElementById("shelter-select").value,
         beds: Number(document.getElementById("beds-input").value),
         guest_name: document.getElementById("guest-input").value,
@@ -228,9 +266,14 @@ class ShelterGridPage {
       }
     });
 
-    document.getElementById("reset-demo-btn")?.addEventListener("click", () => {
-      this.resetDemo();
+    document.getElementById("reset-demo-btn")?.addEventListener("click", async () => {
+      const reset = await this.resetDemo();
       if (feedback) {
+        if (!reset) {
+          feedback.className = "feedback error";
+          feedback.textContent = "Reset could not be confirmed. Reload and check the records.";
+          return;
+        }
         feedback.className = "feedback";
         feedback.textContent = "Demo shelter capacity and reservations reset.";
       }

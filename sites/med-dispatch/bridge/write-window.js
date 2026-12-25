@@ -59,83 +59,69 @@ export class MedDispatchWriteWindow {
   }
 
   static showForm(state, resolve) {
-    state.resolve = resolve;
-    document.title = "Confirm Medical Dispatch · MedDispatch";
+    document.title = "Confirm Medical Request · MedDispatch";
     const sheet = document.createElement("link");
     sheet.rel = "stylesheet";
     sheet.href = new URL("../style.css", import.meta.url).href;
     document.head.append(sheet);
 
     const main = document.createElement("main");
-    main.style.maxWidth = "560px";
-    main.style.margin = "2rem auto";
-    main.style.padding = "1.5rem";
-    main.innerHTML = `
-      <section class="card" style="padding:1.5rem;">
-        <p style="font-size:0.8rem;font-weight:700;color:#be123c;text-transform:uppercase;">MedDispatch · Cross-Site Confirmation</p>
-        <h1 style="margin:0.25rem 0 0.75rem;">Confirm Emergency Medical Dispatch</h1>
-        <p style="color:#475569;font-size:0.92rem;">Requested via <strong>${state.caller}</strong>. Recipient identity stays directly on MedDispatch and is never shared with the calling LLM.</p>
-        <div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:0.9rem;margin:1rem 0;">
-          <div><strong>Supply Item:</strong> ${state.item.name}</div>
-          <div><strong>Quantity:</strong> ${state.request.quantity} unit(s) (${state.item.stock} in stock)</div>
-          <div><strong>Destination:</strong> ${state.request.destination}</div>
-          <div><strong>Courier ETA:</strong> ~${state.item.eta_minutes} minutes ${state.item.cold_chain ? "· Cold-Chain 2–8°C" : ""}</div>
-        </div>
-        <form id="bridge-dispatch-form" style="display:grid;gap:0.85rem;">
-          <label style="display:grid;gap:0.3rem;font-weight:600;">
-            Recipient / On-Site Medic Name *
-            <input id="bridge-recipient" type="text" maxlength="80" required placeholder="e.g. Patel Family / Shelter Medic" style="padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
-          </label>
-          <label style="display:grid;gap:0.3rem;font-weight:600;">
-            Destination Shelter or Address *
-            <input id="bridge-dest" type="text" maxlength="120" required value="${String(state.request.destination || "").replace(/"/g, "&quot;")}" style="padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
-          </label>
-          <p id="bridge-err" style="color:#dc2626;font-size:0.88rem;margin:0;" hidden></p>
-          <div style="display:flex;gap:0.75rem;margin-top:0.4rem;">
-            <button type="submit" style="background:#be123c;color:#fff;border:none;padding:0.65rem 1.1rem;border-radius:6px;font-weight:600;cursor:pointer;">Confirm Courier Dispatch</button>
-            <button type="button" id="bridge-cancel" style="background:#e2e8f0;color:#1e293b;border:none;padding:0.65rem 1.1rem;border-radius:6px;font-weight:600;cursor:pointer;">Cancel</button>
-          </div>
-        </form>
-      </section>
-    `;
-    document.body.replaceChildren(main);
-    const recInput = document.getElementById("bridge-recipient");
-    recInput.focus();
+    main.style.cssText = "max-width:560px;margin:2rem auto;padding:1.5rem;";
+    const card = document.createElement("section"); card.className = "card";
+    const eyebrow = document.createElement("p"); eyebrow.textContent = "MedDispatch · Cross-Site Confirmation";
+    const title = document.createElement("h1"); title.textContent = "Confirm Medical Request (Medic/Pharmacist Approval Required)";
+    const caller = document.createElement("p");
+    caller.append(document.createTextNode("Requested via "));
+    const callerName = document.createElement("strong"); callerName.textContent = state.caller;
+    caller.append(callerName, document.createTextNode(". This demo records a request for local review."));
+    const summary = document.createElement("div");
+    const row = (label, value) => {
+      const line = document.createElement("div"); const strong = document.createElement("strong");
+      strong.textContent = label + ": "; line.append(strong, document.createTextNode(String(value ?? ""))); return line;
+    };
+    summary.append(row("Supply Item", state.item.name),
+      row("Quantity", `${state.request.quantity} unit(s) (${state.item.stock} in stock)`),
+      row("Destination", state.request.destination),
+      row("Courier ETA", `~${state.item.eta_minutes} minutes ${state.item.cold_chain ? "· Cold-Chain 2–8°C" : ""}`));
+    const form = document.createElement("form"); form.id = "bridge-dispatch-form";
+    const recipientLabel = document.createElement("label"); recipientLabel.textContent = "Recipient / On-Site Medic Name *";
+    const recipient = document.createElement("input"); recipient.id = "bridge-recipient";
+    recipient.type = "text"; recipient.maxLength = 80; recipient.required = true;
+    recipient.placeholder = "e.g. Patel Family / Shelter Medic"; recipientLabel.append(recipient);
+    const destinationLabel = document.createElement("label"); destinationLabel.textContent = "Destination Shelter or Address *";
+    const destination = document.createElement("input"); destination.id = "bridge-dest";
+    destination.type = "text"; destination.maxLength = 120; destination.required = true;
+    destination.value = state.request.destination || ""; destinationLabel.append(destination);
+    const error = document.createElement("p"); error.id = "bridge-err"; error.hidden = true;
+    const actions = document.createElement("div");
+    const submit = document.createElement("button"); submit.type = "submit"; submit.textContent = "Submit Medical Request";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.id = "bridge-cancel"; cancel.textContent = "Cancel";
+    actions.append(submit, cancel); form.append(recipientLabel, destinationLabel, error, actions);
+    card.append(eyebrow, title, caller, summary, form); main.append(card); document.body.replaceChildren(main);
+    recipient.focus();
 
-    document.getElementById("bridge-dispatch-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (state.done) return;
-      const res = App.page.dispatchKit({
-        item_id: state.request.item_id,
-        quantity: state.request.quantity,
-        destination: document.getElementById("bridge-dest").value,
-        recipient_name: recInput.value,
-      });
-      if (!res.ok) {
-        const err = document.getElementById("bridge-err");
-        err.textContent = res.reason;
-        err.hidden = false;
-        return;
-      }
+    form.addEventListener("submit", async event => {
+      event.preventDefault(); if (state.done) return;
+      const result = await App.page.dispatchKit({ item_id: state.request.item_id,
+        quantity: state.request.quantity, destination: destination.value, recipient_name: recipient.value });
+      if (!result.ok) { error.textContent = result.reason; error.hidden = false; return; }
       state.done = true;
-      main.innerHTML = `<section class="card" style="padding:1.5rem;"><h2>Courier Dispatched (${res.dispatch.dispatch_code})</h2><p>${res.dispatch.quantity}× <strong>${res.dispatch.item_name}</strong> en route to <strong>${res.dispatch.destination}</strong> (ETA ~${res.dispatch.eta_minutes} min). You may close this window.</p></section>`;
-      resolve({
-        ok: true,
-        dispatch_code: res.dispatch.dispatch_code,
-        item_name: res.dispatch.item_name,
-        quantity: res.dispatch.quantity,
-        destination: res.dispatch.destination,
-        eta_minutes: res.dispatch.eta_minutes,
-        remaining_stock: res.remaining_stock,
-        note: "Dispatched via MedDispatch confirmation window.",
-      });
+      const done = document.createElement("section"); done.className = "card";
+      const heading = document.createElement("h2"); heading.textContent = `Medical Request Held (${result.dispatch.dispatch_code})`;
+      const message = document.createElement("p"); message.textContent = `${result.dispatch.quantity}× ${result.dispatch.item_name} request recorded for ${result.dispatch.destination}. It requires medic or pharmacist approval and is not a dispatch.`;
+      done.append(heading, message); main.replaceChildren(done);
+      resolve({ ok: true, status: "held", request_code: result.dispatch.dispatch_code,
+        item_name: result.dispatch.item_name, quantity: result.dispatch.quantity,
+        destination: result.dispatch.destination, eta_minutes: result.dispatch.eta_minutes,
+        remaining_stock: result.remaining_stock });
     });
-
-    document.getElementById("bridge-cancel").addEventListener("click", () => {
-      if (state.done) return;
-      state.done = true;
-      main.innerHTML = `<section class="card" style="padding:1.5rem;"><h2>Dispatch Cancelled</h2><p>No supplies were dispatched.</p></section>`;
-      resolve({ ok: false, reason: "The visitor cancelled in MedDispatch's confirmation window." });
+    cancel.addEventListener("click", () => {
+      if (state.done) return; state.done = true;
+      const done = document.createElement("section"); done.className = "card";
+      const heading = document.createElement("h2"); heading.textContent = "Medical Request Declined";
+      const message = document.createElement("p"); message.textContent = "No supplies were held.";
+      done.append(heading, message); main.replaceChildren(done);
+      resolve({ ok: false, status: "declined", reason: "The visitor cancelled in MedDispatch's confirmation window." });
     });
   }
 

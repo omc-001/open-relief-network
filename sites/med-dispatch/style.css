@@ -127,3 +127,29 @@ footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.
 .prompt-chips { display: flex; gap: 0.55rem; flex-wrap: wrap; margin: 0.85rem 0 1.1rem; }
 .chip-btn { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; padding: 0.45rem 0.8rem; border-radius: 999px; font-size: 0.83rem; font-weight: 600; cursor: pointer; }
 .chip-btn:hover { background: #ffe4e6; }
+
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+@media (max-width: 640px) {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { max-width: 100%; }
+  .topbar { position: static; flex-direction: column; align-items: stretch; gap: .75rem; padding: 1rem; }
+  .brand, nav, .filters, .stats, .trust-strip, .section-head, .section-head, .card-top-row { flex-wrap: wrap; }
+  nav { gap: .4rem .75rem; }
+  nav a, button, .chip-btn, input:not([type=checkbox]), select { min-height: 44px; }
+  nav a { display: inline-flex; align-items: center; }
+  main { padding: 1.25rem .75rem 2rem; }
+  .grid, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .card, .assistant, .form-grid > *, #agent-app { min-width: 0; max-width: 100%; }
+  .card, .assistant { padding: .9rem; overflow-wrap: anywhere; }
+  .form-grid input, .form-grid select { width: 100%; min-width: 0; }
+  #agent-app { overflow-x: auto; }
+  .hero h2 { font-size: 1.6rem; }
+}
+
+.qr svg { width: min(220px, 100%); height: auto; background: white; padding: 8px; }
+.feed-age { display:block; color:#475569; }
+.feed-age.stale { color:#a16207; background:#fef3c7; padding:3px 6px; border-radius:4px; }
+.offline-control { display:inline-flex; align-items:center; gap:.4rem; }
+
+.capacity-bar { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: .45rem 0 .7rem; }
+.capacity-fill { height: 100%; }

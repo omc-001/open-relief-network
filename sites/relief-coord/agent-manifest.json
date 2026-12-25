@@ -1,5 +1,5 @@
 {
-  "brand": "ReliefCoord · Open Relief Hub",
+  "brand": "ReliefCoord \u00b7 Open Relief Hub",
   "networks": [
     {
       "name": "relief_coord",
@@ -75,7 +75,10 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_hub_state",
-      "log_case"
+      "log_case",
+      "match_shelters",
+      "create_slip",
+      "get_slip_status"
     ]
   }
 }

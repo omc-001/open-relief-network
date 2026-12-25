@@ -8,17 +8,20 @@
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./script.js"></script>
     <script type="module" src="./site.js"></script>
+    <script type="module" src="./demo-label.js"></script>
+      <script type="module" src="./shared/offline.js"></script>
   </head>
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="badge">DISPATCH LIVE</span>
+        <span class="badge" id="demo-timestamp">Demo Data</span>
         <h1>MedDispatch</h1>
       </div>
       <nav>
         <a href="#inventory">Inventory</a>
-        <a href="#dispatch">Dispatch Kit</a>
+        <a href="#dispatch">Medical Request</a>
         <a href="#assistant" class="nav-cta">Ask MedDispatch</a>
+        <label class="offline-control"><input type="checkbox" data-offline-toggle> Simulate Blackout / Offline</label><span id="offline-status" role="status"></span>
         <button type="button" id="reset-demo-btn" class="btn-ghost" title="Reset medical stock and dispatches">Reset Demo</button>
       </nav>
     </header>
@@ -28,7 +31,7 @@
         <p class="eyebrow">OPEN RELIEF NETWORK · NODE 2 (MEDICAL)</p>
         <h2>Emergency Medical Supply Depot</h2>
         <p class="subtitle">
-          Live stock of critical medical supplies with cold-chain tracking and courier dispatch to emergency shelters.
+          Illustrative medical stock and cold-chain information. Medical requests require medic or pharmacist approval.
         </p>
         <div class="stats" id="summary-stats"></div>
       </section>
@@ -45,7 +48,7 @@
       </section>
 
       <section id="dispatch" class="section card">
-        <h2>Manual Courier Dispatch</h2>
+        <h2>Medical Request (Requires Medic/Pharmacist Approval)</h2>
         <form id="dispatch-form" class="form-grid">
           <label>
             Medical Supply
@@ -63,25 +66,25 @@
             Recipient / Medic Name
             <input type="text" id="recipient-input" placeholder="e.g. Patel Family" maxlength="80" required />
           </label>
-          <button type="submit" class="btn-primary">Confirm Courier Dispatch</button>
+          <button type="submit" class="btn-primary">Submit Medical Request</button>
         </form>
         <p id="form-feedback" class="feedback" role="status"></p>
       </section>
 
       <section id="dispatches-section" class="section card" hidden>
-        <h2>Confirmed Dispatches (This Session)</h2>
+        <h2>Demo Medical Requests (This Session)</h2>
         <ul id="dispatch-list" class="res-list"></ul>
       </section>
 
       <section id="assistant" class="section assistant">
         <h2>Ask MedDispatch Assistant</h2>
         <p class="assistant-note">
-          Ask about insulin, oxygen, trauma kits, or courier ETAs—or let the assistant dispatch supplies.
-          The browser will always ask your confirmation before any dispatch is finalized.
+          Ask about insulin, oxygen, trauma kits, or courier ETAs—or let the assistant prepare a medical request.
+          The browser will always ask your confirmation before recording a demo request.
         </p>
         <div class="prompt-chips" aria-label="Example prompts">
           <button type="button" class="chip-btn" data-prompt="Do you have Insulin Cold-Chain Packs and Portable Oxygen Kits in stock, and what are their courier ETAs?">❄️ Check Insulin &amp; Oxygen Stock + ETAs</button>
-          <button type="button" class="chip-btn" data-prompt="Dispatch 2 Insulin Cold-Chain Packs to Civic Hall Emergency Shelter for the Patel Family.">🚑 Dispatch 2 Insulin Packs to Civic Hall</button>
+          <button type="button" class="chip-btn" data-prompt="Dispatch 2 Insulin Cold-Chain Packs to Civic Hall Emergency Shelter for the Patel Family.">Request 2 Insulin Packs for Civic Hall</button>
         </div>
         <div id="agent-app">
           <div data-ns-slot="header"></div>

@@ -1,0 +1,58 @@
+{
+  "updated_at": "2026-12-25T09:05:46.627Z",
+  "version": 1,
+  "shelters": [
+    {
+      "id": "civic-hall",
+      "name": "Civic Hall Emergency Shelter",
+      "zone": "North District",
+      "address": "140 Market Square, North District",
+      "total_beds": 60,
+      "available_beds": 18,
+      "wheelchair_accessible": true,
+      "family_zone": true,
+      "pets_allowed": false,
+      "backup_power": false,
+      "phone": "555-0101"
+    },
+    {
+      "id": "riverview-gym",
+      "name": "Riverview High School Gym",
+      "zone": "East Riverside",
+      "address": "22 Riverbank Road, East Riverside",
+      "total_beds": 80,
+      "available_beds": 34,
+      "wheelchair_accessible": true,
+      "family_zone": true,
+      "pets_allowed": true,
+      "backup_power": true,
+      "phone": "555-0102"
+    },
+    {
+      "id": "st-mary-center",
+      "name": "St. Mary Community Center",
+      "zone": "West Hill",
+      "address": "88 Cedar Avenue, West Hill",
+      "total_beds": 40,
+      "available_beds": 5,
+      "wheelchair_accessible": false,
+      "family_zone": true,
+      "pets_allowed": false,
+      "backup_power": false,
+      "phone": "555-0103"
+    },
+    {
+      "id": "metro-arena",
+      "name": "Metro Sports Arena Annex",
+      "zone": "Central Hub",
+      "address": "500 Stadium Way, Central Hub",
+      "total_beds": 120,
+      "available_beds": 47,
+      "wheelchair_accessible": true,
+      "family_zone": false,
+      "pets_allowed": true,
+      "backup_power": true,
+      "phone": "555-0104"
+    }
+  ]
+}

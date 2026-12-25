@@ -1,11 +1,18 @@
 import { App } from "./script.js";
+const publicState = () => {
+  const state = App.page.getState();
+  return { site: state.site, version: state.version, updated_at: state.updated_at,
+    total_open_beds: state.shelters.reduce((sum, item) => sum + item.available_beds, 0),
+    shelters: state.shelters.map(({id,name,zone,address,total_beds,available_beds,wheelchair_accessible,family_zone,pets_allowed,backup_power}) => ({id,name,zone,address,total_beds,available_beds,wheelchair_accessible,family_zone,pets_allowed,backup_power})) };
+};
+
 
 class SiteActions {
   static registerActions(actions) {
     actions.register({
       name: "get_shelters",
       description:
-        "Read all emergency shelters, live open bed counts, accessibility tags (wheelchair_accessible, family_zone, pets_allowed, backup_power), addresses, and confirmed reservations.",
+        "Read all emergency shelters, live open bed counts, accessibility tags (wheelchair_accessible, family_zone, pets_allowed, backup_power), addresses, capacity, and accessibility.",
       effect: "read",
       availability: "bridge",
       callerOrigins: ["https://open-relief-coord.netlify.app"],
@@ -14,7 +21,7 @@ class SiteActions {
         properties: {},
         additionalProperties: false,
       },
-      execute: () => App.page.getState(),
+      execute: publicState,
     });
 
     actions.register({
@@ -27,6 +34,11 @@ class SiteActions {
         additionalProperties: false,
         required: ["shelter_id", "beds", "guest_name"],
         properties: {
+          idempotency_key: {
+            type: "string",
+            maxLength: 120,
+            description: "Optional stable key for repeating the same request.",
+          },
           shelter_id: {
             type: "string",
             enum: App.page.shelterIds(),
@@ -56,3 +68,4 @@ class SiteActions {
 }
 
 export const registerActions = SiteActions.registerActions;
+

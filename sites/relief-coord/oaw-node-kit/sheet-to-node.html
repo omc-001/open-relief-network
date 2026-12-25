@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sheet-to-Node · Open Relief Network</title>
+<style>body{font:16px system-ui;max-width:850px;margin:2rem auto;padding:0 1rem;color:#172033}textarea,input,button{font:inherit;padding:.7rem;margin:.3rem}textarea{width:100%;min-height:170px}button{min-height:44px;cursor:pointer}.box{border:1px solid #ccd3df;border-radius:12px;padding:1rem;margin:1rem 0}output{display:block;white-space:pre-wrap}</style></head>
+<body><h1>Sheet-to-Node</h1><p>Paste a CSV or upload one to create a static shelter node ZIP.</p>
+<section class="box"><label>CSV file <input id="file" type="file" accept=".csv,text/csv"></label>
+<label>CSV rows <textarea id="csv"></textarea></label>
+<label>Allowed partner origins (optional, one per line) <textarea id="origins" rows="3">https://open-relief-coord.netlify.app</textarea></label>
+<button id="sample" type="button">Load sample</button><button id="build" type="button">Download node ZIP</button><output id="status" role="status"></output></section>
+<script type="module" src="./sheet-to-node.js"></script></body></html>

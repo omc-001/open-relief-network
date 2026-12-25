@@ -43,25 +43,37 @@ export class AssistantMount {
 
   static openDialog(content, resolve) {
     const dialog = document.createElement("dialog");
+    if (this.DIALOGS?.create_slip) dialog.className = "assistant-review";
     dialog.style.cssText = "border:1px solid #cbd5e1;border-radius:12px;padding:1.4rem;max-width:460px;box-shadow:0 20px 40px rgba(15,23,42,0.2);";
-    dialog.innerHTML = `
-      <h2 style="margin:0 0 0.4rem;font-size:1.15rem;">${content.title}</h2>
-      <p style="margin:0 0 0.9rem;color:#475569;font-size:0.92rem;">${content.sentence}</p>
-      <dl style="display:grid;grid-template-columns:auto 1fr;gap:0.35rem 0.75rem;background:#f0fdfa;padding:0.8rem;border-radius:8px;font-size:0.9rem;margin:0 0 0.9rem;">
-        ${Object.entries(content.details).map(([k, v]) => `<dt style="font-weight:600;color:#115e59;">${k}:</dt><dd style="margin:0;color:#0f172a;">${v}</dd>`).join("")}
-      </dl>
-      <details style="margin-bottom:1rem;font-size:0.82rem;"><summary style="cursor:pointer;color:#64748b;">Technical details</summary><pre style="background:#0f172a;color:#e2e8f0;padding:0.6rem;border-radius:6px;overflow:auto;">${content.exact}</pre></details>
-      <div style="display:flex;gap:0.6rem;justify-content:flex-end;">
-        <button id="dlg-no" type="button" style="padding:0.5rem 0.95rem;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer;">${content.decline}</button>
-        <button id="dlg-yes" type="button" style="padding:0.5rem 0.95rem;border:none;background:#0f766e;color:#fff;font-weight:600;border-radius:6px;cursor:pointer;">${content.confirm}</button>
-      </div>
-    `;
-    dialog.querySelector("#dlg-yes").addEventListener("click", () => dialog.close("confirm"));
-    dialog.querySelector("#dlg-no").addEventListener("click", () => dialog.close("decline"));
+    const title = document.createElement("h2"); title.textContent = String(content.title || "");
+    const sentence = document.createElement("p"); sentence.textContent = String(content.sentence || "");
+    const details = document.createElement("dl");
+    details.style.cssText = "display:grid;grid-template-columns:auto 1fr;gap:0.35rem 0.75rem;background:#f8fafc;padding:0.8rem;border-radius:8px;font-size:0.9rem;margin:0 0 0.9rem;";
+    for (const [label, value] of Object.entries(content.details || {})) {
+      const dt = document.createElement("dt"); dt.textContent = label; dt.style.fontWeight = "600";
+      const dd = document.createElement("dd"); dd.textContent = String(value ?? ""); dd.style.margin = "0";
+      details.append(dt, dd);
+    }
+    const tech = document.createElement("details"); tech.style.marginBottom = "1rem";
+    const summary = document.createElement("summary"); summary.textContent = "Technical details";
+    summary.style.cursor = "pointer";
+    const pre = document.createElement("pre"); pre.textContent = String(content.exact || "");
+    pre.style.cssText = "background:#0f172a;color:#e2e8f0;padding:0.6rem;border-radius:6px;overflow:auto;";
+    tech.append(summary, pre);
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;gap:0.6rem;justify-content:flex-end;";
+    const decline = document.createElement("button"); decline.type = "button"; decline.textContent = String(content.decline || "Cancel");
+    const confirmButton = document.createElement("button"); confirmButton.type = "button"; confirmButton.textContent = String(content.confirm || "Confirm");
+    for (const button of [decline, confirmButton]) button.style.cssText = "padding:0.5rem 0.95rem;border-radius:6px;cursor:pointer;";
+    decline.addEventListener("click", () => dialog.close("decline"));
+    confirmButton.addEventListener("click", () => dialog.close("confirm"));
+    actions.append(decline, confirmButton);
+    dialog.append(title, sentence, details, tech, actions);
     dialog.addEventListener("close", () => { dialog.remove(); resolve(dialog.returnValue === "confirm"); });
     document.body.append(dialog);
     dialog.showModal();
   }
+
 }
 
 if (typeof window !== "undefined") {

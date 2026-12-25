@@ -8,17 +8,23 @@
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./script.js"></script>
     <script type="module" src="./site.js"></script>
+    <script type="module" src="./demo-label.js"></script>
+    <script type="module" src="./intake.js"></script>
+    <script type="module" src="./shared/offline.js"></script>
   </head>
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="badge">HUB ONLINE</span>
+        <span class="badge" id="demo-timestamp">Demo Data</span>
         <h1>ReliefCoord</h1>
       </div>
       <nav>
         <a href="#nodes">Partner Nodes</a>
+        <a href="#intake">Relief Slip</a>
         <a href="#cases">Relief Cases</a>
         <a href="#assistant" class="nav-cta">Open Coordinator</a>
+        <a href="./oaw-node-kit/sheet-to-node.html">Sheet-to-Node</a>
+        <label class="offline-control"><input type="checkbox" data-offline-toggle> Simulate Blackout / Offline</label><span id="offline-status" role="status"></span>
         <button type="button" id="reset-demo-btn" class="btn-ghost" title="Reset session demo data">Reset Demo</button>
       </nav>
     </header>
@@ -39,16 +45,48 @@
         <div class="stats" id="summary-stats"></div>
       </section>
 
+      <section id="intake" class="section card">
+        <h2>Relief Slip · 1. Need → 2. Explainable Matches → 3. Request Status</h2>
+        <p>Who needs help, and what do they need? Enter details directly, use local parsing, or optionally ask a model to draft the fields.</p>
+        <label>Describe the need <textarea id="need-text" rows="3" maxlength="500"></textarea></label>
+        <div class="form-grid">
+          <button type="button" id="parse-local" class="btn-ghost">Fill from description (offline)</button>
+          <label>Optional Otari API key <input id="model-key" type="password" autocomplete="off"></label>
+          <button type="button" id="parse-model" class="btn-ghost">Draft with Otari</button>
+        </div>
+        <form id="need-form" class="form-grid">
+          <label>People needing shelter <input id="need-count" type="number" min="1" max="100" value="1" required></label>
+          <label><input id="need-wheel" type="checkbox"> Wheelchair access required</label>
+          <label><input id="need-power" type="checkbox"> Backup power required</label>
+          <label><input id="need-cold" type="checkbox"> Cold-chain or oxygen required</label>
+          <label>Supply IDs, comma-separated <input id="need-items" placeholder="insulin-cold-pack"></label>
+          <button type="submit" class="btn-primary">2. Find Matches</button>
+        </form>
+        <label><input id="offline-toggle" data-offline-toggle type="checkbox"> Simulate Blackout / Offline</label>
+        <p id="intake-message" class="feedback" role="status"></p>
+        <section id="matches-step" hidden><h3>Explainable matches</h3><p id="selection"></p><div id="match-list" class="grid"></div>
+          <button type="button" id="make-slip" class="btn-primary" disabled>3. Create Relief Slip</button>
+        </section>
+        <section id="slip-result" hidden><h3>Request Status · <span id="slip-id"></span></h3>
+          <div class="grid"><div><h4>Shelter desk</h4><div id="shelter-qr"></div></div><div><h4>Medical desk</h4><div id="medical-qr"></div></div></div>
+          <label>Copy or print desk URLs <textarea id="slip-text" rows="4" readonly></textarea></label>
+          <button type="button" id="copy-slip">Copy desk URLs</button>
+        </section>
+        <form id="import-reply"><label>Import Reply Slip / Scan Reply <input id="reply-input" required></label><button class="btn-primary">Import reply</button><button type="button" id="scan-reply" class="btn-ghost">Scan Reply</button></form>
+        <video id="scan-view" playsinline hidden></video>
+        <form id="status-form"><label>Check slip status <input id="status-id" placeholder="RS-..." required></label><button class="btn-ghost">Check status</button></form>
+      </section>
+
       <section id="nodes" class="section">
         <div class="section-head">
           <h2>Connected Partner Nodes</h2>
-          <span class="muted-small">Live cross-origin manifest &amp; CORS verification</span>
+          <button type="button" id="check-partners" class="btn-ghost">Check Partner Nodes</button>
         </div>
         <div class="grid">
           <article class="card node-card">
             <div class="card-top-row">
               <span class="node-tag teal">NODE 1 · SHELTER</span>
-              <span id="status-shelter-grid" class="ping-badge checking">Checking manifest…</span>
+              <span id="status-shelter-grid" class="ping-badge checking">Not checked</span>
             </div>
             <h3>ShelterGrid Emergency Directory</h3>
             <p class="node-meta">Live bed availability, wheelchair access, family zones, backup power, and confirmation-gated bed reservations.</p>
@@ -57,7 +95,7 @@
           <article class="card node-card">
             <div class="card-top-row">
               <span class="node-tag crimson">NODE 2 · MEDICAL</span>
-              <span id="status-med-dispatch" class="ping-badge checking">Checking manifest…</span>
+              <span id="status-med-dispatch" class="ping-badge checking">Not checked</span>
             </div>
             <h3>MedDispatch Emergency Supplies</h3>
             <p class="node-meta">Live stock of 2°C–8°C insulin cold packs, portable oxygen, trauma kits, ORS, and courier dispatch.</p>
@@ -70,8 +108,8 @@
         <h2>Log Coordinated Relief Case</h2>
         <form id="case-form" class="form-grid">
           <label>
-            Family / Resident Name
-            <input type="text" id="family-input" placeholder="e.g. Patel Family" maxlength="80" required />
+            Headcount
+            <input type="number" id="headcount-input" min="1" max="100" value="1" required />
           </label>
           <label>
             Matched Shelter
@@ -126,3 +164,4 @@
     <footer>ReliefCoord · Open Relief Network · Multi-Node Browser-Native Agentic Hub</footer>
   </body>
 </html>
+

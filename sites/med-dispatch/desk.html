@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volunteer desk · shelter-grid</title><link rel="stylesheet" href="./style.css">
+<script type="module" src="./shared/desk.js"></script><script type="module" src="./shared/offline.js"></script></head>
+<body data-node="shelter"><main><section class="card"><h1>Volunteer desk</h1>
+<p>Unverified Incoming Slip</p><p id="details"></p><p id="message" role="status"></p>
+<div id="controls" hidden><button id="accept" class="btn-primary">Accept (Hold)</button>
+<button id="decline" class="btn-ghost">Decline</button></div>
+<div id="reply" hidden><h2>Reply code</h2><div id="qr" class="qr"></div>
+<textarea id="reply-code" readonly aria-label="Copy reply code"></textarea><button id="copy-reply" type="button">Copy reply code</button></div>
+<p><a href="./">Return to site</a></p></section></main></body></html>

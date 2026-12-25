@@ -45,10 +45,13 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help residents and emergency coordinators match open shelters with critical medical supplies across the Open Relief Network.\n{grounding_rules}\nHow to work:\n- Call website_get_hub_state first to read partner links and currently logged relief cases.\n- For multi-factor emergencies involving medical dependencies, accessibility, or privacy redaction, call triage_specialist first to structure anonymized partner queries and urgency priority.\n- For shelter bed availability, accessibility tags, or bed reservations, ask shelter_grid. Keep the partner request under 140 characters and omit personal names.\n- For medical supplies (insulin, oxygen, trauma kits, ORS, inhalers) or courier dispatches, ask med_dispatch. Keep the partner request under 140 characters and omit personal names.\n- Once shelter and medical details are verified, log a unified relief case on this hub using website_log_case when requested.\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help coordinate anonymous relief slips, explainable deterministic shelter matches, and medical needs. Use match_shelters for hard constraints. Use create_slip only after the visitor asks to create an anonymous slip, then report the slip ID and its expiry. Use get_slip_status to check replies. No names belong in slips.\n{grounding_rules}\nHow to work:\n- Call website_get_hub_state first to read partner links and currently logged relief cases.\n- For multi-factor emergencies involving medical dependencies, accessibility, or privacy redaction, call triage_specialist first to structure anonymized partner queries and urgency priority.\n- For shelter bed availability, accessibility tags, or bed reservations, ask shelter_grid. Keep the partner request under 140 characters and omit personal names.\n- For medical supplies (insulin, oxygen, trauma kits, ORS, inhalers) or courier dispatches, ask med_dispatch. Keep the partner request under 140 characters and omit personal names.\n- Once shelter and medical details are verified, log a unified relief case on this hub using website_log_case when requested.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
         "website_get_hub_state",
         "website_log_case",
+        "website_match_shelters",
+        "website_create_slip",
+        "website_get_slip_status",
         "triage_specialist",
         "https://open-shelter-grid.netlify.app/shelter_grid",
         "https://open-med-dispatch.netlify.app/med_dispatch"
@@ -83,6 +86,18 @@
     {
       "name": "website_log_case",
       "toolbox": "website_log_case"
+    },
+    {
+      "name": "website_match_shelters",
+      "toolbox": "website_match_shelters"
+    },
+    {
+      "name": "website_create_slip",
+      "toolbox": "website_create_slip"
+    },
+    {
+      "name": "website_get_slip_status",
+      "toolbox": "website_get_slip_status"
     }
   ]
 }

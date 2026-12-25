@@ -82,7 +82,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website. You help residents and emergency coordinators match open shelters with critical medical supplies across the Open Relief Network.
+You are the assistant on the {site_name} website. You help coordinate anonymous relief slips, explainable deterministic shelter matches, and medical needs. Use match_shelters for hard constraints. Use create_slip only after the visitor asks to create an anonymous slip, then report the slip ID and its expiry. Use get_slip_status to check replies. No names belong in slips.
 {grounding_rules}
 How to work:
 - Call website_get_hub_state first to read partner links and currently logged relief cases.
@@ -96,6 +96,9 @@ How to work:
             "tools": [
                 "website_get_hub_state",
                 "website_log_case",
+                "website_match_shelters",
+                "website_create_slip",
+                "website_get_slip_status",
                 "triage_specialist",
                 "https://open-shelter-grid.netlify.app/shelter_grid",
                 "https://open-med-dispatch.netlify.app/med_dispatch"
