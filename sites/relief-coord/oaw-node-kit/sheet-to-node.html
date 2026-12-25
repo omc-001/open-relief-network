@@ -1,6 +1,28 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sheet-to-Node · Open Relief Network</title>
-<style>body{font:16px system-ui;max-width:850px;margin:2rem auto;padding:0 1rem;color:#172033}textarea,input,button{font:inherit;padding:.7rem;margin:.3rem}textarea{width:100%;min-height:170px}button{min-height:44px;cursor:pointer}.box{border:1px solid #ccd3df;border-radius:12px;padding:1rem;margin:1rem 0}output{display:block;white-space:pre-wrap}</style></head>
+<style>
+:root{color-scheme:light;--ink:#0f172a;--muted:#475569;--blue:#1d4ed8;--line:#e2e8f0}
+*{box-sizing:border-box}
+html{min-width:320px;background:#f6f8fb}
+body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:780px;margin:clamp(1rem,5vh,3rem) auto;padding:0 clamp(.75rem,4vw,1.5rem);color:var(--ink)}
+h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.12;letter-spacing:-.035em;margin:.25rem 0 .5rem}
+body>p{color:var(--muted);margin:0 0 1.25rem}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(1rem,4vw,1.75rem);margin:1rem 0;box-shadow:0 1px 2px rgba(15,23,42,.04),0 14px 34px rgba(15,23,42,.07)}
+label{display:grid;gap:.4rem;margin:0 0 1rem;font-size:.9rem;font-weight:650}
+input,textarea,button{font:inherit}
+input[type=file],textarea{width:100%;min-width:0;min-height:44px;padding:.7rem .8rem;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:var(--ink)}
+input[type=file]{padding:.55rem}
+textarea{min-height:150px;resize:vertical}
+#csv{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;line-height:1.5}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-color:var(--blue)}
+button{min-height:44px;padding:.65rem 1rem;margin:.25rem .35rem .25rem 0;border-radius:10px;font-weight:700;cursor:pointer;transition:transform 180ms cubic-bezier(.2,.8,.2,1),box-shadow 180ms cubic-bezier(.2,.8,.2,1),background-color 180ms cubic-bezier(.2,.8,.2,1)}
+button:hover{transform:translateY(-2px)}
+button:active{transform:scale(.99)}
+#sample{color:#1e3a8a;background:#eff6ff;border:1px solid #bfdbfe}
+#build{color:#fff;background:var(--blue);border:1px solid var(--blue);box-shadow:0 3px 8px rgba(29,78,216,.2)}
+output{display:block;min-height:1.5em;margin-top:1rem;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:640px){body{margin:1rem auto}.box{border-radius:15px}button{width:100%;margin:.25rem 0}}
+</style></head>
 <body><h1>Sheet-to-Node</h1><p>Paste a CSV or upload one to create a static shelter node ZIP.</p>
 <section class="box"><label>CSV file <input id="file" type="file" accept=".csv,text/csv"></label>
 <label>CSV rows <textarea id="csv"></textarea></label>
