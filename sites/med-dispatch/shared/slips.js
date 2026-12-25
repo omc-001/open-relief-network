@@ -7,10 +7,10 @@ export function encode(value) {
 }
 
 export function decode(code) {
-  if (typeof code !== "string" || code.length > 3000 || !/^[A-Za-z0-9_-]+$/.test(code)) {
+  if (typeof code !== "string" || code.length > 3000 || !/^[A-Za-z0-9_+\/=-]+$/.test(code)) {
     throw new Error("Enter a valid slip code.");
   }
-  const base64 = code.replaceAll("-", "+").replaceAll("_", "/");
+  const base64 = code.replaceAll("-", "+").replaceAll("_", "/").replace(/=+$/, "");
   const bytes = Uint8Array.from(atob(base64 + "=".repeat((4 - base64.length % 4) % 4)), c => c.charCodeAt(0));
   return JSON.parse(new TextDecoder().decode(bytes));
 }

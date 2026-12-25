@@ -205,3 +205,9 @@ footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.
 .feed-age { display:block; color:#475569; }
 .feed-age.stale { color:#a16207; background:#fef3c7; padding:3px 6px; border-radius:4px; }
 .offline-control { display:inline-flex; align-items:center; gap:.4rem; }
+
+.status-badge { display:inline-block; padding:.35rem .7rem; border-radius:999px; font-weight:800; letter-spacing:.04em; }
+.status-requested { color:#854d0e; background:#fef3c7; }
+.status-held { color:#166534; background:#dcfce7; }
+.status-declined,.status-expired { color:#991b1b; background:#fee2e2; }
+.status-unknown { color:#334155; background:#e2e8f0; }

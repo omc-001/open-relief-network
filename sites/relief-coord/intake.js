@@ -5,6 +5,16 @@ const el = id => document.getElementById(id);
 let matches = [], selected = "", need, offline = sessionStorage.getItem("simulate-offline") === "1";
 let scanning = false, scanStream = null;
 const message = text => { el("intake-message").textContent = text; };
+function showSlipStatus(slip) {
+  if (!slip) return;
+  el("slip-result").hidden = false;
+  el("slip-id").textContent = slip.slip_id;
+  const badge = el("slip-status-badge");
+  const status = ["requested", "held", "declined", "expired", "unknown"].includes(slip.status)
+    ? slip.status : "unknown";
+  badge.className = `status-badge status-${status}`;
+  badge.textContent = `Status: ${status.toUpperCase()}`;
+}
 function readNeed() {
   return { n: Number(el("need-count").value), w: el("need-wheel").checked,
     p: el("need-power").checked, c: el("need-cold").checked, items: el("need-items").value.trim() };
@@ -50,7 +60,7 @@ el("make-slip").addEventListener("click", async () => {
   try {
     const slip = await createSlip({ ...need, shelter: selected });
     el("slip-result").hidden = false;
-    el("slip-id").textContent = slip.slip_id;
+    showSlipStatus(slip);
     el("slip-text").value = "";
     for (const [node, target] of [["shelter","shelter-qr"], ["medical","medical-qr"]]) {
       const box = el(target); box.replaceChildren();
@@ -73,6 +83,7 @@ el("import-reply").addEventListener("submit", async event => {
   event.preventDefault();
   try {
     const slip = await importReply(el("reply-input").value);
+    showSlipStatus(slip);
     message(`${slip.slip_id}: ${slip.status} · ${JSON.stringify(slip.replies)}`);
   } catch (error) { message(error.message); }
 });
@@ -109,6 +120,7 @@ el("scan-reply").addEventListener("click", async () => {
 el("status-form").addEventListener("submit", event => {
   event.preventDefault();
   const slip = slipStatus(el("status-id").value.trim());
+  if (slip) showSlipStatus(slip);
   message(slip ? `${slip.slip_id}: ${slip.status} · ${JSON.stringify(slip.replies)}` : "Slip not found on this device.");
 });
 el("offline-toggle").checked = offline;

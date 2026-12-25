@@ -57,7 +57,12 @@ export async function createSlip(need) {
 }
 export async function importReply(code) {
   const { decode } = await import("./shared/slips.js");
-  const reply = validateReply(decode(code.trim()));
+  let payload = String(code || "").trim();
+  if (payload.includes("#reply=")) payload = payload.slice(payload.indexOf("#reply=") + 7);
+  else if (payload.startsWith("#reply=")) payload = payload.slice(7);
+  payload = payload.split(/[?&]/, 1)[0];
+  try { payload = decodeURIComponent(payload); } catch { /* Keep raw code for validation. */ }
+  const reply = validateReply(decode(payload));
   if (!navigator.locks) throw new Error("Storage locking unavailable.");
   return navigator.locks.request(key, () => {
     const records = read(), slip = records.find(s => s.slip_id === reply.slip_id);
@@ -70,9 +75,7 @@ export async function importReply(code) {
     const previous = slip.replies[reply.node];
     if (previous && previous !== reply.status) throw new Error("A different reply was already recorded.");
     slip.replies[reply.node] = reply.status;
-    const required = [slip.requested_shelter && "shelter", slip.requested_items && "medical"].filter(Boolean);
-    slip.status = required.some(n => slip.replies[n] === "declined") ? "declined"
-      : required.every(n => slip.replies[n] === "held") ? "held" : "requested";
+    slip.status = reply.status;
     localStorage.setItem(key, JSON.stringify(records));
     return slip;
   });
